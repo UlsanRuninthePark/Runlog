@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ulsan Run in the Park</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=IBM+Plex+Mono:wght@400;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #2c4a37;
+    --ink-soft: #4f6b57;
+    --ink-mute: #93a495;
+    --cream: #f8f3e4;
+    --card: #fffdf7;
+    --line: #e6dfc9;
+    --blue: #3a7ca5;
+    --blue-light: #e2eef4;
+    --leaf: #5f9a5b;
+    --leaf-light: #e7f0e1;
+    --orange: #e2822f;
+    --orange-light: #fbe9d6;
+    --radius: 14px;
+    --display: 'Baloo 2', 'Nunito', sans-serif;
+    --body: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--body);
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 60px; position: relative; }
+
+  .masthead {
+    position: relative;
+    padding: 40px 0 24px;
+    margin-bottom: 22px;
+    overflow: hidden;
+  }
+  .masthead::before, .masthead::after {
+    content: "🌿";
+    position: absolute;
+    font-size: 46px;
+    opacity: 0.35;
+    filter: saturate(0.7);
+    pointer-events: none;
+  }
+  .masthead::before { top: -6px; left: -8px; transform: rotate(-25deg); }
+  .masthead::after { top: -6px; right: -8px; transform: rotate(25deg) scaleX(-1); }
+  .masthead-inner { position: relative; display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid var(--leaf); padding-bottom: 16px; }
+  .masthead h1 {
+    font-family: var(--display); font-size: 38px; font-weight: 800; margin: 0; letter-spacing: 0.2px; line-height: 1;
+    color: var(--leaf);
+  }
+  .masthead .sub { font-family: var(--body); font-size: 12px; color: var(--ink-soft); letter-spacing: 0.4px; margin-top: 6px; font-weight: 700; }
+  .masthead .today { font-family: var(--mono); font-size: 12px; color: var(--ink-mute); text-align: right; }
+
+  .tabs { display: flex; gap: 4px; margin-bottom: 22px; border-bottom: 1px solid var(--line); }
+  .tab-btn {
+    background: none; border: none; padding: 10px 16px; font-size: 14px; font-weight: 700;
+    font-family: var(--display);
+    color: var(--ink-mute); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; border-radius: 6px 6px 0 0;
+  }
+  .tab-btn.active { color: var(--leaf); border-bottom-color: var(--orange); }
+  .tab-btn:hover:not(.active) { color: var(--ink); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .subtabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .subtab-btn {
+    background: var(--card); border: 1px solid var(--line); padding: 7px 15px; border-radius: 20px;
+    font-size: 12px; font-weight: 700; font-family: var(--body); letter-spacing: 0.2px;
+    color: var(--ink-soft); cursor: pointer;
+  }
+  .subtab-btn.active { background: var(--leaf); color: white; border-color: var(--leaf); }
+  .subpanel { display: none; }
+  .subpanel.active { display: block; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+  .stat-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .stat-card .label { font-family: var(--body); font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--ink-mute); margin-bottom: 6px; }
+  .stat-card .value { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; color: var(--leaf); }
+  .stat-card .sub { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+
+  .section-title { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: 0.2px; margin: 0 0 12px; display: flex; align-items: center; gap: 10px; color: var(--ink); }
+  .section-title .count { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--leaf); background: var(--leaf-light); padding: 3px 9px; border-radius: 20px; letter-spacing: 0.3px; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  th { text-align: left; font-family: var(--body); font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-mute); font-weight: 700; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--blue-light); }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fbf9f0; }
+  .num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .rank1 td:first-child { font-weight: 700; }
+
+  .bib {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%; font-family: var(--mono); font-size: 11px; font-weight: 600;
+    background: var(--cream); color: var(--ink-soft); border: 1px solid var(--line);
+  }
+  .bib.gold { background: var(--orange-light); color: var(--orange); border-color: var(--orange); }
+
+  .badge { display: inline-block; font-family: var(--body); font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 20px; margin-left: 7px; letter-spacing: 0.4px; }
+  .badge-cr { background: var(--orange-light); color: #a15a1a; }
+  .badge-pb { background: var(--blue-light); color: var(--blue); }
+
+  .empty { text-align: center; padding: 30px 16px; color: var(--ink-mute); font-size: 14px; background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); }
+
+  .event-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; }
+  .event-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--leaf-light); border-bottom: 1px solid var(--line); }
+  .event-head .date { font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: 0.2px; color: var(--ink); }
+  .event-head .meta { font-family: var(--body); font-weight: 600; font-size: 11px; color: var(--ink-soft); letter-spacing: 0.2px; }
+  .event-head .del { background: none; border: none; color: var(--ink-mute); cursor: pointer; font-size: 11px; font-family: var(--body); font-weight: 700; padding: 4px 8px; }
+  .event-head .del:hover { color: var(--orange); }
+
+  .owner-toggle { position: fixed; bottom: 16px; right: 16px; background: var(--leaf); color: white; border: none; width: 42px; height: 42px; border-radius: 50%; font-size: 16px; cursor: pointer; opacity: 0.4; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .owner-toggle:hover { opacity: 1; }
+
+  .entry-form { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .field { flex: 1; min-width: 140px; }
+  .field label { display: block; font-family: var(--body); font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-mute); margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; font-family: var(--body); background: var(--cream); color: var(--ink);
+  }
+  .field textarea { min-height: 130px; resize: vertical; font-family: var(--mono); font-size: 13px; }
+  .hint { font-size: 12px; color: var(--ink-mute); margin-top: 5px; }
+  .btn { padding: 9px 18px; border-radius: 20px; border: none; font-size: 13px; font-weight: 700; font-family: var(--body); letter-spacing: 0.2px; cursor: pointer; }
+  .btn-primary { background: var(--orange); color: white; }
+  .btn-primary:hover { background: #c96f21; }
+  .btn-primary:disabled { background: var(--ink-mute); cursor: not-allowed; }
+  .btn-ghost { background: none; border: 1px solid var(--line); color: var(--ink-soft); }
+  .btn-ghost:hover { background: var(--leaf-light); }
+  .error-text { color: var(--orange); font-size: 12px; margin-top: 6px; font-weight: 600; }
+  .warn-box { background: var(--orange-light); border: 1px solid #edc79a; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #8a4f1a; margin-top: 10px; }
+
+  .preview-wrap { margin-top: 16px; }
+  .preview-wrap table input { width: 100%; border: 1px solid transparent; background: transparent; padding: 4px 6px; border-radius: 4px; font-size: 14px; font-family: var(--body); }
+  .preview-wrap table input:hover, .preview-wrap table input:focus { border-color: var(--line); background: white; }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--cream); padding: 10px 18px; border-radius: 20px; font-size: 13px; font-family: var(--body); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 600px) {
+    .stat-row { grid-template-columns: 1fr; }
+    .masthead h1 { font-size: 30px; }
+    .masthead::before, .masthead::after { font-size: 30px; }
+    table, thead, tbody, th, td, tr { display: block; }
+    thead { display: none; }
+    tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+    tr:hover td { background: none; }
+    td { border: none; padding: 3px 14px; display: flex; justify-content: space-between; }
+    td::before { content: attr(data-label); font-family: var(--body); font-weight: 700; font-size: 10px; color: var(--ink-mute); text-transform: uppercase; }
+    .num { text-align: right; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="masthead">
+    <div class="masthead-inner">
+      <div>
+        <h1>Ulsan Run in the Park</h1>
+        <div class="sub">🌊 Taehwa National Garden · Every Sunday, 7am</div>
+      </div>
+      <div class="today" id="lastUpdated"></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+    <button class="tab-btn" data-tab="weekly">Weekly runs</button>
+    <button class="tab-btn" id="logTabBtn" data-tab="log" style="display:none;">Log a run</button>
+  </div>
+
+  <div class="panel active" id="panel-dashboard">
+    <div class="stat-row" id="statRow"></div>
+
+    <div class="subtabs">
+      <button class="subtab-btn active" data-sub="records">Records</button>
+      <button class="subtab-btn" data-sub="runners">Runners</button>
+      <button class="subtab-btn" data-sub="log">Event log</button>
+    </div>
+
+    <div class="subpanel active" id="sub-records">
+      <div class="section-title">Course records</div>
+      <table id="courseTable"><thead><tr><th>Course</th><th class="num">Record</th><th>Holder</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="subpanel" id="sub-runners">
+      <div class="section-title">Participant stats <span class="count" id="participantCount"></span></div>
+      <table id="statsTable"><thead><tr><th>Runner</th><th class="num">Times run</th><th class="num">Personal best</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="subpanel" id="sub-log">
+      <div class="section-title">Event log</div>
+      <table id="logTable"><thead><tr><th>Date</th><th class="num">Participants</th><th>Weekly winner</th><th class="num">Time</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-weekly">
+    <div id="weeklyList"></div>
+  </div>
+
+  <div class="panel" id="panel-log">
+    <div class="entry-form">
+      <div class="row">
+        <div class="field">
+          <label for="courseSelect">Course</label>
+          <select id="courseSelect"></select>
+        </div>
+        <div class="field">
+          <label for="dateInput">Date</label>
+          <input type="date" id="dateInput">
+        </div>
+        <div class="field">
+          <label for="distInput">Distance</label>
+          <input type="text" id="distInput" value="5km">
+        </div>
+      </div>
+      <div class="field">
+        <label for="newCourseName" id="newCourseLabel" style="display:none;">New course name</label>
+        <input type="text" id="newCourseName" placeholder="Course name" style="display:none;">
+      </div>
+
+      <div class="field" style="margin-top:6px;">
+        <label for="pasteBox">Paste names and times</label>
+        <textarea id="pasteBox" placeholder="Daniel C&#10;24:06.32&#10;Kevin&#10;27:51.06&#10;&#10;or tab-separated:&#10;Daniel C	24:06.32&#10;Kevin	27:51.06"></textarea>
+        <div class="hint">Paste a list of names and a list of times (any order), or name+time pairs on one line each. Positions and CR/PB badges are calculated automatically.</div>
+      </div>
+      <div id="parseError" class="error-text" style="display:none;"></div>
+
+      <div class="preview-wrap" id="previewWrap" style="display:none;">
+        <div class="section-title" style="margin-top:0; font-size:18px;">Preview — check before saving</div>
+        <table id="previewTable"><thead><tr><th>Pos</th><th>Runner</th><th>Time</th><th></th></tr></thead><tbody></tbody></table>
+        <div id="dupWarning"></div>
+        <div class="row" style="margin-top:14px;">
+          <button class="btn btn-primary" id="saveRunBtn">Save run</button>
+          <button class="btn btn-ghost" id="cancelPreviewBtn">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="owner-toggle" id="ownerToggle" title="Manage data">&#9998;</button>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'ulsan-run-data';
+let DATA = null;
+let ownerMode = false;
+let parsedPreview = null;
+
+const SEED = {
+  settings: { passcode: null },
+  courses: ["Taehwa Main Course", "Taehwa Bamboo Forest Course", "Taehwaru and Back"],
+  events: [
+    { date: "2026-06-07", course: "Taehwa Main Course", distance: "5km", results: [
+      ["Nate","28:54.97"],["Harry","28:56.75"],["Khassan","28:58.07"],["Slava","33:22.16"],
+      ["Simon","33:35.22"],["Sesethu","39:09.73"],["Daniel C","43:52.63"],["Natalia","43:57.25"]
+    ]},
+    { date: "2026-06-14", course: "Taehwa Main Course", distance: "5km", results: [
+      ["Khassan","26:15.96"],["Harry","28:28.48"],["Slava","32:10.99"],["Simon","34:25.66"],
+      ["Avash","35:35.16"],["Saleh","35:37.15"],["Natalia","43:26.54"],["Shakiba","43:27.68"]
+    ]},
+    { date: "2026-06-21", course: "Taehwa Main Course", distance: "5km", results: [
+      ["Daniel C","25:01.97"],["Kevin","31:31.53"],["Sol","35:04.62"],["Simon","35:05.97"],
+      ["Sesethu","38:31.37"],["Sumi","47:12.67"]
+    ]},
+    { date: "2026-06-28", course: "Taehwa Main Course", distance: "5km", results: [
+      ["Kevin","28:58.27"],["Slava","32:38.15"],["Sol","33:16.07"],["Sesethu","37:25.00"],
+      ["Sumi","41:17.30"],["Daniel C","41:20.03"],["Shakiba","41:23.46"],["Saleh","41:24.37"],["Natalia","43:40.00"]
+    ]},
+    { date: "2026-07-05", course: "Taehwa Main Course", distance: "5km", results: [
+      ["Daniel C","24:06.32"],["Kevin","27:51.06"],["Alan","31:40.64"],["Simon","34:17.06"],
+      ["Sol","34:17.43"],["Sumi","38:51.18"]
+    ]},
+    { date: "2026-07-12", course: "Taehwa Bamboo Forest Course", distance: "5km", results: [
+      ["Sol","31:07.35"],["Daniel C","31:08.05"],["Alan","31:09.25"]
+    ]},
+    { date: "2026-07-19", course: "Taehwa Bamboo Forest Course", distance: "5km", results: [
+      ["Daniel C","29:12.00"],["Dipta","29:16.00"],["Sol","31:48.00"],["Kevin","31:49.00"],
+      ["Slava","31:59.00"],["Alan","34:52.00"],["Natalia","45:53.00"]
+    ]},
+    { date: "2026-07-26", course: "Taehwa Bamboo Forest Course", distance: "5km", results: [
+      ["Daniel M","34:39.00"],["Alan","36:16.00"],["Sol","36:27.00"]
+    ]},
+    { date: "2026-08-02", course: "Taehwa Bamboo Forest Course", distance: "5km", results: [
+      ["Daniel C","25:06.00"],["Sol","35:11.00"],["Sanghyuk","35:57.00"],["Simon","35:58.00"],["Saleh","37:03.00"]
+    ]},
+    { date: "2026-08-09", course: "Taehwa Bamboo Forest Course", distance: "5km", results: [
+      ["Daniel C","26:59.00"],["Kevin","28:40.00"],["Alan","29:33.00"],["Sol","35:34.00"],["Simon","35:51.00"]
+    ]},
+    { date: "2026-08-16", course: "Taehwaru and Back", distance: "5km", results: [
+      ["Daniel C","24:42.00"],["Kevin","27:06.00"],["Sol","33:19.00"],["Simon","33:20.00"]
+    ]}
+  ]
+};
+
+function parseTimeToSeconds(str) {
+  if (!str) return null;
+  const s = str.trim();
+  const m = s.match(/^(\d{1,3}):(\d{2})(?:\.(\d{1,2}))?$/);
+  if (!m) return null;
+  const min = parseInt(m[1], 10);
+  const sec = parseInt(m[2], 10);
+  const hund = m[3] ? parseInt(m[3].padEnd(2, '0'), 10) : 0;
+  if (sec > 59) return null;
+  return min * 60 + sec + hund / 100;
+}
+
+function formatSeconds(total) {
+  const min = Math.floor(total / 60);
+  const rem = total - min * 60;
+  const sec = Math.floor(rem);
+  const hund = Math.round((rem - sec) * 100);
+  let s = sec, h = hund;
+  if (h >= 100) { h -= 100; s += 1; }
+  return `${min}:${String(s).padStart(2,'0')}.${String(h).padStart(2,'0')}`;
+}
+
+async function loadData() {
+  try {
+    const res = await window.storage.get(STORAGE_KEY, true);
+    if (res && res.value) {
+      DATA = JSON.parse(res.value);
+      if (!DATA.settings) DATA.settings = { passcode: null };
+      return;
+    }
+  } catch (e) {}
+  DATA = JSON.parse(JSON.stringify(SEED));
+  await saveData();
+}
+
+async function saveData() {
+  try {
+    await window.storage.set(STORAGE_KEY, JSON.stringify(DATA), true);
+  } catch (e) {
+    showToast('Could not save — try again');
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function allRunnerNames() {
+  const set = new Set();
+  DATA.events.forEach(ev => ev.results.forEach(r => set.add(r[0])));
+  return Array.from(set);
+}
+
+function computeDerived() {
+  const sortedEvents = [...DATA.events].sort((a,b) => a.date.localeCompare(b.date));
+  const runnerPB = {};
+  const courseRecord = {};
+  const runnerTimesRun = {};
+  const eventComputed = [];
+
+  sortedEvents.forEach(ev => {
+    const withSeconds = ev.results
+      .map(r => ({ name: r[0], timeStr: r[1], seconds: parseTimeToSeconds(r[1]) }))
+      .filter(r => r.seconds !== null)
+      .sort((a,b) => a.seconds - b.seconds);
+
+    const rows = withSeconds.map((r, idx) => {
+      let isCR = false, isPB = false;
+      if (courseRecord[ev.course] === undefined || r.seconds < courseRecord[ev.course].seconds) {
+        isCR = true;
+        courseRecord[ev.course] = { seconds: r.seconds, holder: r.name, timeStr: r.timeStr };
+      }
+      if (runnerPB[r.name] !== undefined && r.seconds < runnerPB[r.name]) isPB = true;
+      if (runnerPB[r.name] === undefined || r.seconds < runnerPB[r.name]) runnerPB[r.name] = r.seconds;
+      runnerTimesRun[r.name] = (runnerTimesRun[r.name] || 0) + 1;
+      return { position: idx + 1, name: r.name, timeStr: r.timeStr, isCR, isPB };
+    });
+
+    eventComputed.push({
+      date: ev.date, course: ev.course, distance: ev.distance,
+      rows, winner: rows[0] ? rows[0].name : null, winnerTime: rows[0] ? rows[0].timeStr : null,
+      participants: rows.length
+    });
+  });
+
+  const statsRows = Object.keys(runnerTimesRun).sort().map(name => ({
+    name, timesRun: runnerTimesRun[name], pbSeconds: runnerPB[name], pbStr: formatSeconds(runnerPB[name])
+  }));
+
+  return { courseRecord, statsRows, eventComputed: eventComputed.reverse() };
+}
+
+function render() {
+  document.getElementById('lastUpdated').textContent = `${DATA.events.length} runs logged`;
+
+  const derived = computeDerived();
+
+  let fastestOverall = null;
+  Object.values(derived.courseRecord).forEach(c => {
+    if (!fastestOverall || c.seconds < fastestOverall.seconds) fastestOverall = c;
+  });
+  document.getElementById('statRow').innerHTML = `
+    <div class="stat-card"><div class="label">Weeks run</div><div class="value">${DATA.events.length}</div></div>
+    <div class="stat-card"><div class="label">Runners</div><div class="value">${derived.statsRows.length}</div></div>
+    <div class="stat-card"><div class="label">Fastest overall</div><div class="value">${fastestOverall ? fastestOverall.timeStr : '—'}</div><div class="sub">${fastestOverall ? fastestOverall.holder : ''}</div></div>
+  `;
+
+  const courseBody = document.querySelector('#courseTable tbody');
+  courseBody.innerHTML = Object.keys(derived.courseRecord).sort().map(c => {
+    const rec = derived.courseRecord[c];
+    return `<tr><td data-label="Course">${c}</td><td class="num" data-label="Record">${rec.timeStr}</td><td data-label="Holder">${rec.holder}</td></tr>`;
+  }).join('') || `<tr><td colspan="3">No runs yet</td></tr>`;
+
+  document.getElementById('participantCount').textContent = `${derived.statsRows.length} runners`;
+  const statsBody = document.querySelector('#statsTable tbody');
+  statsBody.innerHTML = derived.statsRows.map(s =>
+    `<tr><td data-label="Runner">${s.name}</td><td class="num" data-label="Times run">${s.timesRun}</td><td class="num" data-label="PB">${s.pbStr}</td></tr>`
+  ).join('') || `<tr><td colspan="3">No runners yet</td></tr>`;
+
+  const logBody = document.querySelector('#logTable tbody');
+  logBody.innerHTML = derived.eventComputed.map(ev =>
+    `<tr><td data-label="Date">${ev.date}</td><td class="num" data-label="Participants">${ev.participants}</td><td data-label="Winner">${ev.winner || '—'}</td><td class="num" data-label="Time">${ev.winnerTime || '—'}</td></tr>`
+  ).join('') || `<tr><td colspan="4">No runs yet</td></tr>`;
+
+  const weeklyList = document.getElementById('weeklyList');
+  if (derived.eventComputed.length === 0) {
+    weeklyList.innerHTML = `<div class="empty">No weekly runs logged yet.</div>`;
+  } else {
+    weeklyList.innerHTML = derived.eventComputed.map(ev => `
+      <div class="event-card">
+        <div class="event-head">
+          <div>
+            <div class="date">${ev.date}</div>
+            <div class="meta">${ev.course} &middot; ${ev.distance}</div>
+          </div>
+          ${ownerMode ? `<button class="del" data-date="${ev.date}" data-course="${ev.course}">Delete</button>` : ''}
+        </div>
+        <table>
+          <thead><tr><th>Pos</th><th>Runner</th><th class="num">Time</th></tr></thead>
+          <tbody>
+            ${ev.rows.map(r => `
+              <tr class="${r.position === 1 ? 'rank1' : ''}">
+                <td data-label="Pos"><span class="bib ${r.position === 1 ? 'gold' : ''}">${r.position}</span></td>
+                <td data-label="Runner">${r.name}</td>
+                <td class="num" data-label="Time">${r.timeStr}${r.isCR ? '<span class="badge badge-cr">CR</span>' : (r.isPB ? '<span class="badge badge-pb">PB</span>' : '')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `).join('');
+    weeklyList.querySelectorAll('.del').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const date = btn.getAttribute('data-date');
+        const course = btn.getAttribute('data-course');
+        if (!confirm(`Delete the run on ${date} (${course})?`)) return;
+        DATA.events = DATA.events.filter(e => !(e.date === date && e.course === course));
+        await saveData();
+        render();
+        showToast('Run deleted');
+      });
+    });
+  }
+
+  const courseSelect = document.getElementById('courseSelect');
+  const existing = courseSelect.value;
+  courseSelect.innerHTML = DATA.courses.map(c => `<option value="${c}">${c}</option>`).join('') + `<option value="__new__">Add new course…</option>`;
+  if (DATA.courses.includes(existing)) courseSelect.value = existing;
+}
+
+function parsePasteBox() {
+  const raw = document.getElementById('pasteBox').value;
+  const errEl = document.getElementById('parseError');
+  errEl.style.display = 'none';
+  const lines = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+  if (lines.length === 0) { parsedPreview = null; renderPreview(); return; }
+
+  const timeRe = /^\d{1,3}:\d{2}(?:\.\d{1,2})?$/;
+  let pairs = [];
+
+  const delimLines = lines.filter(l => /\t|,|  +/.test(l));
+  let pairedMode = false;
+  if (delimLines.length >= Math.ceil(lines.length * 0.6) && delimLines.length > 0) {
+    const trial = [];
+    let ok = true;
+    for (const l of lines) {
+      const parts = l.split(/\t|,\s*|  +/).map(p => p.trim()).filter(Boolean);
+      if (parts.length >= 2 && timeRe.test(parts[parts.length - 1])) {
+        trial.push([parts.slice(0, -1).join(' '), parts[parts.length - 1]]);
+      } else {
+        ok = false;
+        break;
+      }
+    }
+    if (ok && trial.length > 0) { pairs = trial; pairedMode = true; }
+  }
+
+  if (!pairedMode) {
+    const times = lines.filter(l => timeRe.test(l));
+    const names = lines.filter(l => !timeRe.test(l));
+    if (times.length === 0 || names.length === 0) {
+      errEl.textContent = "Couldn't find matching names and times — check the format and try again.";
+      errEl.style.display = 'block';
+      parsedPreview = null;
+      renderPreview();
+      return;
+    }
+    if (times.length !== names.length) {
+      errEl.textContent = `Found ${names.length} names but ${times.length} times — they should match. Check for a missing line.`;
+      errEl.style.display = 'block';
+    }
+    const n = Math.min(times.length, names.length);
+    for (let i = 0; i < n; i++) pairs.push([names[i], times[i]]);
+  }
+
+  const invalidTimes = pairs.filter(p => parseTimeToSeconds(p[1]) === null);
+  if (invalidTimes.length > 0) {
+    errEl.textContent = `Some times don't look right (expected mm:ss or mm:ss.hh): ${invalidTimes.map(p=>p[1]).join(', ')}`;
+    errEl.style.display = 'block';
+  }
+
+  parsedPreview = pairs.filter(p => parseTimeToSeconds(p[1]) !== null);
+  renderPreview();
+}
+
+function renderPreview() {
+  const wrap = document.getElementById('previewWrap');
+  const dupWarn = document.getElementById('dupWarning');
+  if (!parsedPreview || parsedPreview.length === 0) {
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'block';
+  const sorted = [...parsedPreview].sort((a,b) => parseTimeToSeconds(a[1]) - parseTimeToSeconds(b[1]));
+
+  const known = allRunnerNames();
+  const warnings = [];
+  sorted.forEach(([name]) => {
+    if (!known.includes(name)) {
+      const close = known.find(k => k.toLowerCase() === name.toLowerCase() && k !== name);
+      if (close) warnings.push(`"${name}" is new — did you mean the existing runner "${close}"?`);
+    }
+  });
+  dupWarn.innerHTML = warnings.length
+    ? `<div class="warn-box">${warnings.join('<br>')}</div>`
+    : '';
+
+  const body = document.querySelector('#previewTable tbody');
+  body.innerHTML = sorted.map((p, i) => `
+    <tr data-idx="${i}">
+      <td>${i + 1}</td>
+      <td><input type="text" class="pname" value="${p[0]}"></td>
+      <td><input type="text" class="ptime" value="${p[1]}"></td>
+      <td><button class="btn-ghost del-row" style="border:none;padding:4px 8px;font-size:11px;">Remove</button></td>
+    </tr>
+  `).join('');
+
+  body.querySelectorAll('.del-row').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const idx = parseInt(e.target.closest('tr').getAttribute('data-idx'), 10);
+      sorted.splice(idx, 1);
+      parsedPreview = sorted;
+      renderPreview();
+    });
+  });
+}
+
+async function saveRun() {
+  const rawCourseSel = document.getElementById('courseSelect').value;
+  const course = rawCourseSel === '__new__'
+    ? document.getElementById('newCourseName').value.trim()
+    : rawCourseSel;
+  const date = document.getElementById('dateInput').value;
+  const distance = document.getElementById('distInput').value.trim() || '5km';
+
+  if (!course) { showToast('Enter a course name'); return; }
+  if (!date) { showToast('Pick a date'); return; }
+
+  const rows = Array.from(document.querySelectorAll('#previewTable tbody tr')).map(tr => {
+    const name = tr.querySelector('.pname').value.trim();
+    const time = tr.querySelector('.ptime').value.trim();
+    return [name, time];
+  }).filter(r => r[0] && parseTimeToSeconds(r[1]) !== null);
+
+  if (rows.length === 0) { showToast('Nothing to save'); return; }
+
+  if (!DATA.courses.includes(course)) DATA.courses.push(course);
+
+  const existingIdx = DATA.events.findIndex(e => e.date === date && e.course === course);
+  if (existingIdx >= 0) {
+    if (!confirm('A run on this date and course already exists. Replace it?')) return;
+    DATA.events[existingIdx] = { date, course, distance, results: rows };
+  } else {
+    DATA.events.push({ date, course, distance, results: rows });
+  }
+
+  await saveData();
+  document.getElementById('pasteBox').value = '';
+  parsedPreview = null;
+  renderPreview();
+  render();
+  showToast('Run saved');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tab}`));
+}
+
+function switchSub(sub) {
+  document.querySelectorAll('.subtab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-sub') === sub));
+  document.querySelectorAll('.subpanel').forEach(p => p.classList.toggle('active', p.id === `sub-${sub}`));
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+});
+document.querySelectorAll('.subtab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchSub(btn.getAttribute('data-sub')));
+});
+
+document.getElementById('ownerToggle').addEventListener('click', async () => {
+  if (!ownerMode) {
+    if (!DATA.settings || !DATA.settings.passcode) {
+      const pin = prompt('Set a passcode to manage this data (you\'ll need it again next time):');
+      if (!pin) return;
+      DATA.settings = DATA.settings || {};
+      DATA.settings.passcode = pin;
+      await saveData();
+    } else {
+      const pin = prompt('Enter the passcode to manage this data:');
+      if (pin === null) return;
+      if (pin !== DATA.settings.passcode) { showToast('Incorrect passcode'); return; }
+    }
+    ownerMode = true;
+  } else {
+    ownerMode = false;
+  }
+  document.getElementById('logTabBtn').style.display = ownerMode ? 'inline-block' : 'none';
+  showToast(ownerMode ? 'Manage mode on' : 'Manage mode off');
+  if (!ownerMode) switchTab('dashboard');
+  render();
+});
+
+document.getElementById('courseSelect').addEventListener('change', (e) => {
+  const isNew = e.target.value === '__new__';
+  document.getElementById('newCourseLabel').style.display = isNew ? 'block' : 'none';
+  document.getElementById('newCourseName').style.display = isNew ? 'block' : 'none';
+});
+
+document.getElementById('pasteBox').addEventListener('input', parsePasteBox);
+document.getElementById('saveRunBtn').addEventListener('click', saveRun);
+document.getElementById('cancelPreviewBtn').addEventListener('click', () => {
+  document.getElementById('pasteBox').value = '';
+  parsedPreview = null;
+  renderPreview();
+});
+
+(async function init() {
+  document.getElementById('dateInput').value = new Date().toISOString().slice(0, 10);
+  await loadData();
+  render();
+})();
+</script>
+
+</body>
+</html>
