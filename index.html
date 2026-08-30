@@ -167,7 +167,7 @@
     <div class="masthead-inner">
       <div>
         <h1>Ulsan Run in the Park</h1>
-        <div class="sub">🌊 Taehwa National Garden · Every Sunday, 7am</div>
+        <div class="sub">🌊 Taehwa National Garden · Every Sunday, 8am</div>
       </div>
       <div class="today" id="lastUpdated"></div>
     </div>
@@ -463,6 +463,16 @@ function render() {
         const date = btn.getAttribute('data-date');
         const course = btn.getAttribute('data-course');
         if (!confirm(`Delete the run on ${date} (${course})?`)) return;
+        try {
+          const res = await window.storage.get(STORAGE_KEY, true);
+          if (res && res.value) {
+            DATA = JSON.parse(res.value);
+            if (!DATA.settings) DATA.settings = { passcode: null };
+          }
+        } catch (e) {
+          showToast('Could not reach saved data — refresh and try again');
+          return;
+        }
         DATA.events = DATA.events.filter(e => !(e.date === date && e.course === course));
         await saveData();
         render();
@@ -592,6 +602,20 @@ async function saveRun() {
   }).filter(r => r[0] && parseTimeToSeconds(r[1]) !== null);
 
   if (rows.length === 0) { showToast('Nothing to save'); return; }
+
+  // Always pull the latest saved data right before writing — never trust
+  // whatever has been sitting in this tab's memory, since it can go stale
+  // if the tab was left open while a run was added elsewhere.
+  try {
+    const res = await window.storage.get(STORAGE_KEY, true);
+    if (res && res.value) {
+      DATA = JSON.parse(res.value);
+      if (!DATA.settings) DATA.settings = { passcode: null };
+    }
+  } catch (e) {
+    showToast('Could not reach saved data — refresh and try again');
+    return;
+  }
 
   if (!DATA.courses.includes(course)) DATA.courses.push(course);
 
